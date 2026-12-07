@@ -121,46 +121,81 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(backgrounds[themeIndex]);
     }
 
+
+private FrameLayout createPage(int index) {
+    FrameLayout previous = page;
+    FrameLayout nextPage = new FrameLayout(this);
+    page = nextPage;
+
+    int savedPage = currentPage;
+    currentPage = index;
+
+    if (index == 0) {
+        buildHome();
+    } else if (index == 1) {
+        buildApps();
+    } else {
+        buildThemes();
+    }
+
+    currentPage = savedPage;
+    page = previous;
+
+    return nextPage;
+}
+
 private void changePage(int next) {
-    if (next < 0 || next > 2 || next == currentPage) return;
+    if (next < 0 || next > 2 || next == currentPage) {
+        return;
+    }
 
     final boolean forward = next > currentPage;
     final int target = next;
 
-    float width = page.getWidth();
+    final FrameLayout outgoing = page;
+    final FrameLayout incoming = createPage(target);
+
     float density = getResources().getDisplayMetrics().density;
+    float width = Math.max(1, root.getWidth());
+    float camera = 12000 * density;
 
-    page.setCameraDistance(12000 * density);
-    page.setPivotX(forward ? 0 : width);
-    page.setPivotY(page.getHeight() / 2f);
+    incoming.setBackgroundColor(backgrounds[themeIndex]);
+    incoming.setCameraDistance(camera);
+    incoming.setPivotY(root.getHeight() / 2f);
+    incoming.setPivotX(forward ? 0f : width);
+    incoming.setRotationY(forward ? 90f : -90f);
 
-    page.animate()
+    outgoing.setCameraDistance(camera);
+    outgoing.setPivotY(root.getHeight() / 2f);
+    outgoing.setPivotX(forward ? width : 0f);
+
+    root.addView(incoming,
+        new FrameLayout.LayoutParams(-1, -1));
+
+    outgoing.animate()
         .rotationY(forward ? -90f : 90f)
-        .alpha(0.15f)
-        .setDuration(300)
+        .setDuration(420)
+        .setInterpolator(
+            new android.view.animation.AccelerateDecelerateInterpolator()
+        )
+        .start();
+
+    incoming.animate()
+        .rotationY(0f)
+        .setDuration(420)
         .setInterpolator(
             new android.view.animation.AccelerateDecelerateInterpolator()
         )
         .withEndAction(() -> {
-            showPage(target);
-
-            page.setCameraDistance(12000 * density);
-            page.setPivotX(forward ? page.getWidth() : 0);
-            page.setPivotY(page.getHeight() / 2f);
-            page.setRotationY(forward ? 90f : -90f);
-            page.setAlpha(0.15f);
-
-            page.animate()
-                .rotationY(0f)
-                .alpha(1f)
-                .setDuration(300)
-                .setInterpolator(
-                    new android.view.animation.AccelerateDecelerateInterpolator()
-                )
-                .start();
+            root.removeView(outgoing);
+            page = incoming;
+            currentPage = target;
+            page.setRotationY(0f);
+            root.setBackgroundColor(backgrounds[themeIndex]);
         })
         .start();
 }
+
 
     private LinearLayout vertical() {
         LinearLayout layout = new LinearLayout(this);
