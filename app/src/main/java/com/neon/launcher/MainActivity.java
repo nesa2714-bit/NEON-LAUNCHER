@@ -1,402 +1,300 @@
-
 package com.neon.launcher;
 
-import android.app.Activity;
-import android.os.Bundle;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ApplicationInfo;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
+import android.app.*;
+import android.os.*;
+import android.app.WallpaperManager;
+import android.content.*;
+import android.content.pm.*;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.net.Uri;
+import android.view.*;
 import android.widget.*;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import android.text.*;
+import java.util.*;
+import java.io.*;
 
 public class MainActivity extends Activity {
 
-    private final int bg = Color.rgb(7, 13, 29);
-    private final int panel = Color.rgb(17, 27, 52);
-    private final int accent = Color.rgb(104, 119, 255);
+    LinearLayout root, grid;
+    EditText search;
+    ArrayList<ResolveInfo> apps = new ArrayList<>();
+    ArrayList<ResolveInfo> filtered = new ArrayList<>();
 
-    private LinearLayout root;
+    int blue = Color.rgb(95,110,255);
+    int white = Color.WHITE;
+    int bg = Color.rgb(8,14,30);
+
+    int dp(float v) {
+        return (int)(v * getResources().getDisplayMetrics().density);
+    }
 
     @Override
-    public void onCreate(Bundle b) {
+    protected void onCreate(Bundle b) {
         super.onCreate(b);
-
-        Window w = getWindow();
-        w.setStatusBarColor(bg);
-        w.setNavigationBarColor(Color.rgb(5, 9, 20));
-        w.getDecorView().setSystemUiVisibility(0);
-
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+        loadApps();
         showHome();
     }
 
-    private int dp(float v) {
-        return (int)(v * getResources().getDisplayMetrics().density + 0.5f);
+    void loadApps() {
+        Intent i = new Intent(Intent.ACTION_MAIN);
+        i.addCategory(Intent.CATEGORY_LAUNCHER);
+
+        apps.clear();
+        apps.addAll(getPackageManager().queryIntentActivities(i, 0));
+
+        Collections.sort(apps, (a, b) ->
+            a.loadLabel(getPackageManager()).toString()
+            .compareToIgnoreCase(
+            b.loadLabel(getPackageManager()).toString()));
     }
 
-    private GradientDrawable shape(int color, int stroke, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        if (stroke != 0) d.setStroke(dp(1), stroke);
-        return d;
-    }
-
-    private TextView text(String s, int size, int color, boolean bold) {
+    TextView text(String s, int size) {
         TextView t = new TextView(this);
         t.setText(s);
+        t.setTextColor(white);
         t.setTextSize(size);
-        t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        t.setGravity(Gravity.CENTER);
         return t;
     }
 
-    private LinearLayout vertical() {
+    LinearLayout vertical() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         return l;
     }
 
-    private LinearLayout horizontal() {
+    LinearLayout horizontal() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.setGravity(Gravity.CENTER);
         return l;
     }
 
-    private void setup(String title) {
+    void setup(String title) {
         root = vertical();
         root.setBackgroundColor(bg);
-        root.setPadding(dp(18), dp(16), dp(18), dp(10));
-        root.setClipToPadding(false);
+        root.setPadding(dp(16), dp(18), dp(16), dp(8));
+
+        TextView heading = text("NEON  /  " + title, 25);
+        heading.setTypeface(null, 1);
+        root.addView(heading,
+            new LinearLayout.LayoutParams(-1, dp(55)));
+
         setContentView(root);
-
-        TextView heading = text(title, 23, Color.WHITE, true);
-        heading.setGravity(Gravity.CENTER);
-        root.addView(heading);
-
-        TextView sub = text(
-            "YOUR SPACE  •  NEON EXPERIENCE",
-            11, 0xff9ba8c8, true
-        );
-        sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, dp(5), 0, dp(12));
-        root.addView(sub);
     }
 
-    private void showHome() {
-        setup("NEON  /  FUTURE HOME");
+    void showHome() {
+        setup("FUTURE HOME");
 
-        TextView date = text(
-            "✦  YOUR SPACE  •  " +
-            android.text.format.DateFormat.format(
-                "EEE, dd MMM", System.currentTimeMillis()
-            ),
-            13, 0xffaeb9d5, true
-        );
-        date.setGravity(Gravity.CENTER);
+        TextView date = text("✦  YOUR SPACE  •  NEON LAUNCHER", 13);
         root.addView(date);
 
-        TextClock clock = new TextClock(this);
-        clock.setFormat24Hour("HH:mm");
-        clock.setTextSize(52);
-        clock.setTextColor(Color.WHITE);
-        clock.setGravity(Gravity.CENTER);
-        clock.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        TextView clock = text(
+            new java.text.SimpleDateFormat(
+            "HH:mm", Locale.getDefault()).format(new Date()), 55);
 
-        LinearLayout.LayoutParams cp =
-            new LinearLayout.LayoutParams(-1, dp(95));
-        cp.topMargin = dp(5);
-        root.addView(clock, cp);
-
-        EditText search = new EditText(this);
-        search.setSingleLine(true);
-        search.setTextSize(15);
-        search.setHint("⌕  Search apps");
-        search.setHintTextColor(0xffaab6d5);
-        search.setTextColor(Color.WHITE);
-        search.setPadding(dp(16), 0, dp(16), 0);
-        search.setBackground(shape(panel, accent, 28));
-
-        root.addView(search,
-            new LinearLayout.LayoutParams(-1, dp(46)));
-
-        search.setFocusable(false);
-        search.setOnClickListener(v -> showApps(""));
-
-        TextView swipe = text(
-            "TAP SEARCH OR APPS TO OPEN APP DRAWER",
-            11, 0xff9ba8c8, true
-        );
-        swipe.setGravity(Gravity.CENTER);
-        swipe.setPadding(0, dp(12), 0, dp(8));
-        root.addView(swipe);
-
-        TextView section = text(
-            "QUICK ACCESS",
-            13, Color.WHITE, true
-        );
-        section.setPadding(dp(2), dp(12), 0, dp(8));
-        root.addView(section);
-
-        LinearLayout quick = horizontal();
-        quick.setGravity(Gravity.CENTER);
-
-        addQuick(quick, "☎", "Phone");
-        addQuick(quick, "◎", "Camera");
-        addQuick(quick, "◉", "Chrome");
-        addQuick(quick, "♫", "Music");
-
-        root.addView(quick,
-            new LinearLayout.LayoutParams(-1, dp(82)));
-
-        TextView themeTitle = text(
-            "EXPLORE YOUR SPACE",
-            13, Color.WHITE, true
-        );
-        themeTitle.setPadding(dp(2), dp(15), 0, dp(9));
-        root.addView(themeTitle);
-
-        LinearLayout tiles = horizontal();
-        addTile(tiles, "✧", "WALLPAPERS", "Galaxy • Nature");
-        addTile(tiles, "☾", "ISLAMIC", "Makkah • Madinah");
-
-        root.addView(tiles,
+        clock.setTypeface(null, 1);
+        root.addView(clock,
             new LinearLayout.LayoutParams(-1, dp(100)));
 
-        View spacer = new View(this);
-        root.addView(spacer,
-            new LinearLayout.LayoutParams(1, 0, 1));
-
-        addBottomNav(0);
-    }
-
-    private void addQuick(LinearLayout row, String symbol, String name) {
-        LinearLayout item = vertical();
-        item.setGravity(Gravity.CENTER);
-
-        TextView icon = text(symbol, 25, Color.WHITE, true);
-        icon.setGravity(Gravity.CENTER);
-        icon.setBackground(shape(panel, 0xff394b80, 18));
-
-        item.addView(icon,
-            new LinearLayout.LayoutParams(dp(48), dp(48)));
-
-        TextView label = text(name, 10, 0xffcbd5ef, false);
-        label.setGravity(Gravity.CENTER);
-        label.setPadding(0, dp(4), 0, 0);
-        item.addView(label);
-
-        row.addView(item,
-            new LinearLayout.LayoutParams(0, -1, 1));
-    }
-
-    private void addTile(
-        LinearLayout row, String symbol,
-        String title, String desc
-    ) {
-        LinearLayout card = vertical();
-        card.setGravity(Gravity.CENTER);
-        card.setBackground(shape(panel, 0xff344777, 16));
-
-        TextView ic = text(symbol, 23, 0xffb8c4ff, true);
-        ic.setGravity(Gravity.CENTER);
-        card.addView(ic);
-
-        TextView t = text(title, 10, Color.WHITE, true);
-        t.setGravity(Gravity.CENTER);
-        card.addView(t);
-
-        TextView d = text(desc, 9, 0xffaab6d5, false);
-        d.setGravity(Gravity.CENTER);
-        card.addView(d);
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(0, -1, 1);
-        p.setMargins(dp(4), 0, dp(4), 0);
-        row.addView(card, p);
-    }
-
-    private void addBottomNav(int selected) {
-        LinearLayout nav = horizontal();
-        nav.setGravity(Gravity.CENTER);
-        nav.setPadding(0, dp(5), 0, dp(3));
-
-        addNav(nav, "⌂\nHOME", () -> showHome(), selected == 0);
-        addNav(nav, "▦\nAPPS", () -> showApps(""), selected == 1);
-        addNav(nav, "✦\nTHEMES", () -> showThemes(), selected == 2);
-
-        root.addView(nav,
-            new LinearLayout.LayoutParams(-1, dp(58)));
-    }
-
-    private void addNav(
-        LinearLayout row, String label,
-        Runnable action, boolean selected
-    ) {
-        TextView b = text(
-            label, 10,
-            selected ? Color.WHITE : 0xffaab6d5,
-            true
-        );
-
-        b.setGravity(Gravity.CENTER);
-        b.setBackground(shape(
-            selected ? 0xff263966 : panel,
-            0xff394b80, 22
-        ));
-
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(0, -1, 1);
-        p.setMargins(dp(3), 0, dp(3), 0);
-
-        row.addView(b, p);
-        b.setOnClickListener(v -> action.run());
-    }
-
-    private void showApps(String filter) {
-        setup("APP MATRIX");
-
-        EditText search = new EditText(this);
+        search = new EditText(this);
         search.setSingleLine(true);
-        search.setText(filter);
-        search.setHint("Search installed apps");
-        search.setTextColor(Color.WHITE);
-        search.setHintTextColor(0xffaab6d5);
-        search.setBackground(shape(panel, accent, 22));
-        search.setPadding(dp(14), 0, dp(14), 0);
+        search.setHint("⌕  Search apps");
+        search.setHintTextColor(0xFFB7C1E8);
+        search.setTextColor(white);
+        search.setTextSize(17);
+        search.setPadding(dp(18), 0, dp(18), 0);
+        search.setBackground(round(0xFF17233E, blue));
 
         root.addView(search,
-            new LinearLayout.LayoutParams(-1, dp(44)));
+            new LinearLayout.LayoutParams(-1, dp(48)));
+
+        TextView label = text("YOUR FAVOURITE APPS", 13);
+        label.setPadding(0, dp(18), 0, dp(8));
+        root.addView(label);
 
         ScrollView scroll = new ScrollView(this);
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        grid.setPadding(0, dp(8), 0, dp(8));
+        grid = vertical();
+        scroll.addView(grid);
 
-        PackageManager pm = getPackageManager();
-        List<ApplicationInfo> apps = new ArrayList<>();
+        root.addView(scroll,
+            new LinearLayout.LayoutParams( -1, 0, 1));
 
-        for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
-            if (pm.getLaunchIntentForPackage(ai.packageName) != null) {
-                String label = pm.getApplicationLabel(ai).toString();
+        showGrid(false);
 
-                if (filter == null || filter.isEmpty()
-                    || label.toLowerCase().contains(filter.toLowerCase())) {
-                    apps.add(ai);
-                }
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(
+                CharSequence s, int st, int c, int a) {}
+            public void onTextChanged(
+                CharSequence s, int st, int before, int count) {
+                showGrid(!s.toString().trim().isEmpty());
+                filterApps(s.toString());
+            }
+            public void afterTextChanged(Editable e) {}
+        });
+
+        addBottom();
+    }
+
+    GradientDrawable round(int color, int stroke) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(22));
+        d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    void filterApps(String q) {
+        filtered.clear();
+
+        for (ResolveInfo r : apps) {
+            String name = r.loadLabel(getPackageManager()).toString();
+            if (name.toLowerCase().contains(q.toLowerCase())) {
+                filtered.add(r);
             }
         }
+        fillGrid(filtered);
+    }
 
-        Collections.sort(apps,
-            Comparator.comparing(a ->
-                pm.getApplicationLabel(a).toString().toLowerCase()
-            )
-        );
+    void showGrid(boolean all) {
+        ArrayList<ResolveInfo> list = new ArrayList<>();
 
-        int cellWidth =
-            getResources().getDisplayMetrics().widthPixels / 4
-            - dp(10);
+        if (all) {
+            list.addAll(apps);
+        } else {
+            for (int i = 0; i < Math.min(8, apps.size()); i++) {
+                list.add(apps.get(i));
+            }
+        }
+        fillGrid(list);
+    }
 
-        for (ApplicationInfo ai : apps) {
+    void fillGrid(ArrayList<ResolveInfo> list) {
+        grid.removeAllViews();
+
+        LinearLayout row = null;
+        int count = 0;
+
+        for (ResolveInfo app : list) {
+            if (count % 4 == 0) {
+                row = horizontal();
+                grid.addView(row,
+                    new LinearLayout.LayoutParams(-1, dp(105)));
+            }
+
             LinearLayout item = vertical();
             item.setGravity(Gravity.CENTER);
 
             ImageView icon = new ImageView(this);
             try {
-                icon.setImageDrawable(pm.getApplicationIcon(ai));
-            } catch (Exception ignored) {}
+                icon.setImageDrawable(
+                    app.loadIcon(getPackageManager()));
+            } catch (Exception e) {}
 
-            LinearLayout.LayoutParams ip =
-                new LinearLayout.LayoutParams(dp(44), dp(44));
-            ip.topMargin = dp(7);
-            item.addView(icon, ip);
+            item.addView(icon,
+                new LinearLayout.LayoutParams(dp(48), dp(48)));
 
-            TextView label = text(
-                pm.getApplicationLabel(ai).toString(),
-                10, Color.WHITE, false
-            );
-            label.setGravity(Gravity.CENTER);
-            label.setMaxLines(2);
-            label.setPadding(dp(2), dp(4), dp(2), dp(7));
-            item.addView(label);
+            TextView name = text(
+                app.loadLabel(getPackageManager()).toString(), 11);
 
+            name.setMaxLines(1);
+            item.addView(name);
+
+            ResolveInfo selected = app;
             item.setOnClickListener(v -> {
-                Intent launch =
-                    pm.getLaunchIntentForPackage(ai.packageName);
-                if (launch != null) startActivity(launch);
+                try {
+                    Intent launch = getPackageManager()
+                        .getLaunchIntentForPackage(
+                        selected.activityInfo.packageName);
+                    if (launch != null) startActivity(launch);
+                } catch (Exception e) {}
             });
 
-            GridLayout.LayoutParams gp =
-                new GridLayout.LayoutParams();
-            gp.width = cellWidth;
-            gp.height = dp(84);
-            grid.addView(item, gp);
-        }
+            row.addView(item,
+                new LinearLayout.LayoutParams(0, -1, 1));
 
+            count++;
+        }
+    }
+
+    void addBottom() {
+        LinearLayout nav = horizontal();
+        nav.setPadding(0, dp(8), 0, dp(4));
+
+        Button appsBtn = new Button(this);
+        appsBtn.setText("APPS");
+        appsBtn.setOnClickListener(v -> showApps());
+
+        Button wallBtn = new Button(this);
+        wallBtn.setText("WALLPAPER");
+        wallBtn.setOnClickListener(v -> chooseWallpaper());
+
+        Button homeBtn = new Button(this);
+        homeBtn.setText("HOME");
+        homeBtn.setOnClickListener(v -> showHome());
+
+        nav.addView(appsBtn, new LinearLayout.LayoutParams(0, dp(48), 1));
+        nav.addView(wallBtn, new LinearLayout.LayoutParams(0, dp(48), 1));
+        nav.addView(homeBtn, new LinearLayout.LayoutParams(0, dp(48), 1));
+
+        root.addView(nav);
+    }
+
+    void showApps() {
+        setup("APP MATRIX");
+
+        ScrollView scroll = new ScrollView(this);
+        grid = vertical();
         scroll.addView(grid);
+
         root.addView(scroll,
             new LinearLayout.LayoutParams(-1, 0, 1));
 
-        addBottomNav(1);
-
-        search.addTextChangedListener(new android.text.TextWatcher() {
-            public void beforeTextChanged(
-                CharSequence s, int st, int c, int a
-            ) {}
-
-            public void onTextChanged(
-                CharSequence s, int st, int before, int count
-            ) {
-                showApps(s.toString());
-            }
-
-            public void afterTextChanged(
-                android.text.Editable e
-            ) {}
-        });
+        showGrid(true);
+        addBottom();
     }
 
-    private void showThemes() {
-        setup("NEON THEMES");
+    void chooseWallpaper() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        startActivityForResult(intent, 100);
+    }
 
-        String[] names = {
-            "GALAXY / SPACE",
-            "CYBERPUNK CITY",
-            "ISLAMIC NATURE",
-            "MAKKAH & MADINAH",
-            "FIRE / LAVA"
-        };
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
 
-        for (String n : names) {
-            TextView t = text(
-                "✦   " + n + "     ›",
-                14, Color.WHITE, true
-            );
+        if (request == 100 && result == RESULT_OK
+            && data != null && data.getData() != null) {
 
-            t.setPadding(dp(16), dp(18), dp(12), dp(18));
-            t.setBackground(shape(panel, 0xff344777, 16));
+            try {
+                Uri uri = data.getData();
 
-            LinearLayout.LayoutParams p =
-                new LinearLayout.LayoutParams(-1, dp(60));
-            p.setMargins(0, dp(5), 0, dp(5));
-            root.addView(t, p);
+                InputStream stream =
+                    getContentResolver().openInputStream(uri);
+
+                Bitmap bitmap = BitmapFactory.decodeStream(stream);
+                stream.close();
+
+                if (bitmap != null) {
+                    WallpaperManager manager =
+                        WallpaperManager.getInstance(this);
+
+                    manager.setBitmap(bitmap);
+
+                    Toast.makeText(this,
+                        "NEON Wallpaper Updated!",
+                        Toast.LENGTH_LONG).show();
+                }
+
+            } catch (Exception e) {
+                Toast.makeText(this,
+                    "Wallpaper could not be set",
+                    Toast.LENGTH_LONG).show();
+            }
         }
-
-        View space = new View(this);
-        root.addView(space,
-            new LinearLayout.LayoutParams(1, 0, 1));
-
-        addBottomNav(2);
     }
 }
