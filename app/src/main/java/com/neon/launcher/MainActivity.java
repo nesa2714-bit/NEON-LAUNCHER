@@ -371,30 +371,21 @@ private void buildHome() {
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
 
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        grid.setUseDefaultMargins(false);
-        grid.setAlignmentMode(GridLayout.ALIGN_BOUNDS);
+        GridLayout.LayoutParams cell =
+    new GridLayout.LayoutParams(
+        GridLayout.spec(GridLayout.UNDEFINED),
+        GridLayout.spec(GridLayout.UNDEFINED)
+    );
 
-        Runnable fill = () -> {
-            grid.removeAllViews();
-            String query = search.getText().toString().toLowerCase();
+int screenWidth =
+    getResources().getDisplayMetrics().widthPixels;
+int availableWidth = screenWidth - dp(30);
 
-            for (ResolveInfo info : apps) {
-                String name = info.loadLabel(getPackageManager())
-                    .toString();
+cell.width = availableWidth / 4 - dp(6);
+cell.height = dp(94);
+cell.setMargins(dp(2), dp(3), dp(2), dp(3));
 
-                if (name.toLowerCase().contains(query)) {
-                    GridLayout.LayoutParams cell =
-                        new GridLayout.LayoutParams(
-                            GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                            GridLayout.spec(GridLayout.UNDEFINED)
-                        );
-                    cell.width = 0;
-                    cell.height = dp(94);
-                    cell.setMargins(dp(2), dp(3), dp(2), dp(3));
-
-                    grid.addView(appTile(info), cell);
+grid.addView(appTile(info), cell);
                 }
             }
         };
