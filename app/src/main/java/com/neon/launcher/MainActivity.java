@@ -121,28 +121,46 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(backgrounds[themeIndex]);
     }
 
-    private void changePage(int next) {
-        if (next < 0 || next > 2 || next == currentPage) return;
+private void changePage(int next) {
+    if (next < 0 || next > 2 || next == currentPage) return;
 
-        final int target = next;
+    final boolean forward = next > currentPage;
+    final int target = next;
 
-        page.animate()
-            .rotationY(target > currentPage ? 65 : -65)
-            .alpha(0.2f)
-            .setDuration(160)
-            .setInterpolator(new AccelerateInterpolator())
-            .withEndAction(() -> {
-                showPage(target);
-                page.setRotationY(target > currentPage ? -65 : 65);
-                page.setAlpha(0.2f);
-                page.animate()
-                    .rotationY(0)
-                    .alpha(1f)
-                    .setDuration(220)
-                    .start();
-            })
-            .start();
-    }
+    float width = page.getWidth();
+    float density = getResources().getDisplayMetrics().density;
+
+    page.setCameraDistance(12000 * density);
+    page.setPivotX(forward ? 0 : width);
+    page.setPivotY(page.getHeight() / 2f);
+
+    page.animate()
+        .rotationY(forward ? -90f : 90f)
+        .alpha(0.15f)
+        .setDuration(300)
+        .setInterpolator(
+            new android.view.animation.AccelerateDecelerateInterpolator()
+        )
+        .withEndAction(() -> {
+            showPage(target);
+
+            page.setCameraDistance(12000 * density);
+            page.setPivotX(forward ? page.getWidth() : 0);
+            page.setPivotY(page.getHeight() / 2f);
+            page.setRotationY(forward ? 90f : -90f);
+            page.setAlpha(0.15f);
+
+            page.animate()
+                .rotationY(0f)
+                .alpha(1f)
+                .setDuration(300)
+                .setInterpolator(
+                    new android.view.animation.AccelerateDecelerateInterpolator()
+                )
+                .start();
+        })
+        .start();
+}
 
     private LinearLayout vertical() {
         LinearLayout layout = new LinearLayout(this);
