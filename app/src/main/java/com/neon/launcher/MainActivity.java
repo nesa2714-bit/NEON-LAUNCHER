@@ -204,88 +204,115 @@ private void changePage(int next) {
         return layout;
     }
 
-    private void buildHome() {
-        LinearLayout main = vertical();
-        main.setPadding(dp(18), dp(25), dp(18), dp(12));
+    
+private void buildHome() {
+    LinearLayout main = vertical();
+    main.setPadding(dp(16), dp(20), dp(16), dp(10));
 
-        TextView heading = text("NEON  /  FUTURE HOME", 25, Color.WHITE);
-        heading.setTypeface(null, Typeface.BOLD);
-        main.addView(heading);
+    TextView heading = text("NEON", 29, Color.WHITE);
+    heading.setTypeface(null, Typeface.BOLD);
+    main.addView(heading, new LinearLayout.LayoutParams(-1, dp(38)));
 
-        String date = new SimpleDateFormat(
-            "EEE, dd MMMM", Locale.getDefault()
-        ).format(new Date());
+    TextView subtitle = text(
+        "3D FUTURE EXPERIENCE", 11, 0xFF91B5FF
+    );
+    main.addView(subtitle, new LinearLayout.LayoutParams(-1, dp(25)));
 
-        TextView dateText = text(
-            "✦  YOUR SPACE  •  " + date, 14, 0xFFB7C6E8
+    String date = new SimpleDateFormat(
+        "EEEE, dd MMMM", Locale.getDefault()
+    ).format(new Date());
+
+    String time = new SimpleDateFormat(
+        "HH:mm", Locale.getDefault()
+    ).format(new Date());
+
+    LinearLayout clockCard = new LinearLayout(this);
+    clockCard.setOrientation(LinearLayout.VERTICAL);
+    clockCard.setGravity(Gravity.CENTER);
+    clockCard.setBackground(shape(0xFF17264B, 28));
+
+    TextView clock = text(time, 62, Color.WHITE);
+    clock.setTypeface(null, Typeface.BOLD);
+    clockCard.addView(clock, new LinearLayout.LayoutParams(-1, dp(76)));
+
+    TextView dateText = text(
+        "✦  " + date, 14, 0xFFB9CCF5
+    );
+    clockCard.addView(dateText, new LinearLayout.LayoutParams(-1, dp(30)));
+
+    LinearLayout.LayoutParams clockParams =
+        new LinearLayout.LayoutParams(-1, dp(112));
+    clockParams.setMargins(0, dp(10), 0, dp(12));
+    main.addView(clockCard, clockParams);
+
+    TextView search = text(
+        "⌕   Search your apps", 17, 0xFFDCE5FF
+    );
+    search.setGravity(Gravity.CENTER_VERTICAL);
+    search.setPadding(dp(18), 0, dp(12), 0);
+    search.setBackground(shape(0xFF202F55, 30));
+
+    main.addView(search, new LinearLayout.LayoutParams(-1, dp(46)));
+    search.setOnClickListener(v -> changePage(1));
+
+    LinearLayout widgets = new LinearLayout(this);
+    widgets.setOrientation(LinearLayout.HORIZONTAL);
+
+    TextView weather = text(
+        "☁  WEATHER\nComing soon", 13, Color.WHITE
+    );
+    weather.setBackground(shape(0xFF24345E, 22));
+
+    TextView space = text(
+        "✦  3D SPACE\nExplore themes", 13, Color.WHITE
+    );
+    space.setBackground(shape(0xFF302452, 22));
+    space.setOnClickListener(v -> changePage(2));
+
+    LinearLayout.LayoutParams widgetParams =
+        new LinearLayout.LayoutParams(0, dp(66), 1);
+    widgetParams.setMargins(dp(3), 0, dp(3), 0);
+
+    widgets.addView(weather, widgetParams);
+    widgets.addView(space, widgetParams);
+
+    LinearLayout.LayoutParams widgetsParams =
+        new LinearLayout.LayoutParams(-1, dp(70));
+    widgetsParams.setMargins(0, dp(10), 0, dp(8));
+    main.addView(widgets, widgetsParams);
+
+    TextView title = text(
+        "✧  QUICK ACCESS", 14, 0xFF91B5FF
+    );
+    title.setGravity(Gravity.CENTER_VERTICAL);
+    main.addView(title, new LinearLayout.LayoutParams(-1, dp(35)));
+
+    GridLayout quick = new GridLayout(this);
+    quick.setColumnCount(4);
+
+    int count = Math.min(12, apps.size());
+
+    for (int i = 0; i < count; i++) {
+        GridLayout.LayoutParams p = new GridLayout.LayoutParams();
+        p.width = 0;
+        p.height = dp(82);
+        p.columnSpec = GridLayout.spec(
+            GridLayout.UNDEFINED, 1f
         );
-        LinearLayout.LayoutParams dateParams =
-            new LinearLayout.LayoutParams(-1, dp(42));
-        main.addView(dateText, dateParams);
 
-        String time = new SimpleDateFormat(
-            "HH:mm", Locale.getDefault()
-        ).format(new Date());
-
-        TextView clock = text(time, 64, Color.WHITE);
-        clock.setTypeface(null, Typeface.BOLD);
-        main.addView(clock, new LinearLayout.LayoutParams(-1, dp(100)));
-
-        TextView search = text("⌕   Search apps", 19, 0xFFDCE5FF);
-        search.setBackground(shape(0xFF192443, 35));
-        search.setPadding(dp(10), 0, dp(10), 0);
-
-        LinearLayout.LayoutParams searchParams =
-            new LinearLayout.LayoutParams(-1, dp(48));
-        searchParams.setMargins(0, dp(8), 0, dp(18));
-        main.addView(search, searchParams);
-
-        search.setOnClickListener(v -> changePage(1));
-
-        TextView hint = text(
-            "SWIPE LEFT OR RIGHT TO CHANGE PAGE", 12, 0xFF9EAFD2
-        );
-        main.addView(hint, new LinearLayout.LayoutParams(-1, dp(35)));
-
-        TextView title = text("QUICK ACCESS", 15, 0xFF8DA8FF);
-        title.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        main.addView(title, new LinearLayout.LayoutParams(-1, dp(45)));
-
-        GridLayout quick = new GridLayout(this);
-        quick.setColumnCount(4);
-
-        int count = Math.min(8, apps.size());
-        for (int i = 0; i < count; i++) {
-            quick.addView(appTile(apps.get(i)),
-                new GridLayout.LayoutParams());
-        }
-
-        main.addView(quick, new LinearLayout.LayoutParams(-1, dp(190)));
-
-        TextView themeButton = text(
-            "✧  WALLPAPER & THEMES", 16, Color.WHITE
-        );
-        themeButton.setBackground(shape(0xFF26365E, 30));
-
-        LinearLayout.LayoutParams themeParams =
-            new LinearLayout.LayoutParams(-1, dp(50));
-        themeParams.setMargins(0, dp(15), 0, dp(10));
-        main.addView(themeButton, themeParams);
-        themeButton.setOnClickListener(v -> changePage(2));
-
-        TextView appsButton = text(
-            "OPEN APP DRAWER  ⌃", 15, 0xFFB9C9F5
-        );
-        main.addView(appsButton, new LinearLayout.LayoutParams(-1, dp(45)));
-        appsButton.setOnClickListener(v -> changePage(1));
-
-        main.addView(new View(this),
-            new LinearLayout.LayoutParams(1, 0, 1));
-
-        addBottomBar(main);
-
-        page.addView(main, new FrameLayout.LayoutParams(-1, -1));
+        quick.addView(appTile(apps.get(i)), p);
     }
+
+    main.addView(quick, new LinearLayout.LayoutParams(-1, dp(246)));
+
+    main.addView(new View(this),
+        new LinearLayout.LayoutParams(1, 0, 1));
+
+    addBottomBar(main);
+
+    page.addView(main, new FrameLayout.LayoutParams(-1, -1));
+}
+
 
     private View appTile(ResolveInfo info) {
         LinearLayout item = new LinearLayout(this);
