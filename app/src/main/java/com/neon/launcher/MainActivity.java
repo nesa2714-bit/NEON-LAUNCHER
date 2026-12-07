@@ -367,8 +367,14 @@ private void buildHome() {
         main.addView(search, new LinearLayout.LayoutParams(-1, dp(48)));
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
+        scroll.setVerticalScrollBarEnabled(false);
+
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
+        grid.setUseDefaultMargins(false);
+        grid.setAlignmentMode(GridLayout.ALIGN_BOUNDS);
 
         Runnable fill = () -> {
             grid.removeAllViews();
@@ -379,18 +385,26 @@ private void buildHome() {
                     .toString();
 
                 if (name.toLowerCase().contains(query)) {
-                    grid.addView(appTile(info),
-                        new GridLayout.LayoutParams());
+                    GridLayout.LayoutParams cell =
+                        new GridLayout.LayoutParams(
+                            GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                            GridLayout.spec(GridLayout.UNDEFINED)
+                        );
+                    cell.width = 0;
+                    cell.height = dp(94);
+                    cell.setMargins(dp(2), dp(3), dp(2), dp(3));
+
+                    grid.addView(appTile(info), cell);
                 }
             }
         };
 
         fill.run();
-        scroll.addView(grid);
+        scroll.addView(grid, new ScrollView.LayoutParams(-1, -2));
 
         LinearLayout.LayoutParams scrollParams =
             new LinearLayout.LayoutParams(-1, 0, 1);
-        scrollParams.setMargins(0, dp(12), 0, dp(8));
+        scrollParams.setMargins(0, dp(12), 0, dp(6));
         main.addView(scroll, scrollParams);
 
         search.addTextChangedListener(new android.text.TextWatcher() {
