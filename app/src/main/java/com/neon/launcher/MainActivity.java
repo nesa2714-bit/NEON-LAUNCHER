@@ -358,72 +358,81 @@ private void buildHome() {
     }
 
     private void buildApps() {
-        LinearLayout main = vertical();
-        main.setPadding(dp(15), dp(22), dp(15), dp(10));
+    LinearLayout main = vertical();
+    main.setPadding(dp(15), dp(22), dp(15), dp(10));
 
-        TextView heading = text("APP MATRIX", 26, Color.WHITE);
-        heading.setTypeface(null, Typeface.BOLD);
-        main.addView(heading, new LinearLayout.LayoutParams(-1, dp(55)));
+    TextView heading = text("APP MATRIX", 26, Color.WHITE);
+    heading.setTypeface(null, Typeface.BOLD);
+    main.addView(heading, new LinearLayout.LayoutParams(-1, dp(55)));
 
-        EditText search = new EditText(this);
-        search.setSingleLine(true);
-        search.setTextColor(Color.WHITE);
-        search.setHintTextColor(0xFF9BAACB);
-        search.setHint("Search installed apps");
-        search.setBackground(shape(0xFF192443, 30));
-        search.setPadding(dp(18), 0, dp(18), 0);
-        main.addView(search, new LinearLayout.LayoutParams(-1, dp(48)));
+    EditText search = new EditText(this);
+    search.setSingleLine(true);
+    search.setTextColor(Color.WHITE);
+    search.setHintTextColor(0xFF9BAACB);
+    search.setHint("Search installed apps");
+    search.setBackground(shape(0xFF192443, 30));
+    search.setPadding(dp(18), 0, dp(18), 0);
+    main.addView(search, new LinearLayout.LayoutParams(-1, dp(48)));
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setClipToPadding(false);
-        scroll.setVerticalScrollBarEnabled(false);
+    GridLayout grid = new GridLayout(this);
+    grid.setColumnCount(4);
 
-        GridLayout.LayoutParams cell =
-    new GridLayout.LayoutParams(
-        GridLayout.spec(GridLayout.UNDEFINED),
-        GridLayout.spec(GridLayout.UNDEFINED)
-    );
+    ScrollView scroll = new ScrollView(this);
+    scroll.setFillViewport(true);
+    scroll.setClipToPadding(false);
+    scroll.setVerticalScrollBarEnabled(false);
 
-int screenWidth =
-    getResources().getDisplayMetrics().widthPixels;
-int availableWidth = screenWidth - dp(30);
+    int screenWidth = getResources().getDisplayMetrics().widthPixels;
+    int availableWidth = screenWidth - dp(30);
 
-cell.width = availableWidth / 4 - dp(6);
-cell.height = dp(94);
-cell.setMargins(dp(2), dp(3), dp(2), dp(3));
+    Runnable fill = () -> {
+        grid.removeAllViews();
 
-grid.addView(appTile(info), cell);
-                }
-            }
-        };
+        String query = search.getText().toString().toLowerCase(Locale.ROOT);
+        PackageManager pm = getPackageManager();
 
-        fill.run();
-        scroll.addView(grid, new ScrollView.LayoutParams(-1, -2));
+        for (ResolveInfo info : apps) {
+            String label = info.loadLabel(pm).toString();
 
-        LinearLayout.LayoutParams scrollParams =
-            new LinearLayout.LayoutParams(-1, 0, 1);
-        scrollParams.setMargins(0, dp(12), 0, dp(6));
-        main.addView(scroll, scrollParams);
-
-        search.addTextChangedListener(new android.text.TextWatcher() {
-            public void beforeTextChanged(
-                CharSequence s, int start, int count, int after
-            ) {}
-
-            public void onTextChanged(
-                CharSequence s, int start, int before, int count
-            ) {
-                fill.run();
+            if (!label.toLowerCase(Locale.ROOT).contains(query)) {
+                continue;
             }
 
-            public void afterTextChanged(android.text.Editable e) {}
-        });
+            GridLayout.LayoutParams cell = new GridLayout.LayoutParams();
+            cell.width = Math.max(1, availableWidth / 4 - dp(6));
+            cell.height = dp(94);
+            cell.setMargins(dp(2), dp(3), dp(2), dp(3));
 
-        addBottomBar(main);
-        page.addView(main, new FrameLayout.LayoutParams(-1, -1));
-    }
+            grid.addView(appTile(info), cell);
+        }
+    };
 
+    fill.run();
+
+    scroll.addView(grid, new ScrollView.LayoutParams(-1, -2));
+
+    LinearLayout.LayoutParams scrollParams =
+        new LinearLayout.LayoutParams(-1, 0, 1);
+    scrollParams.setMargins(0, dp(12), 0, dp(6));
+    main.addView(scroll, scrollParams);
+
+    search.addTextChangedListener(new android.text.TextWatcher() {
+        public void beforeTextChanged(
+            CharSequence s, int start, int count, int after
+        ) {}
+
+        public void onTextChanged(
+            CharSequence s, int start, int before, int count
+        ) {
+            fill.run();
+        }
+
+        public void afterTextChanged(android.text.Editable e) {}
+    });
+
+    addBottomBar(main);
+    page.addView(main, new FrameLayout.LayoutParams(-1, -1));
+}
     private void buildThemes() {
         LinearLayout main = vertical();
         main.setPadding(dp(18), dp(25), dp(18), dp(10));
