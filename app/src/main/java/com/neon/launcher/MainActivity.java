@@ -422,92 +422,85 @@ private void buildHome() {
 }
 
 
-    private View appTile(ResolveInfo info) {
-        LinearLayout item = new LinearLayout(this);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setGravity(Gravity.CENTER);
-        item.setPadding(dp(3), dp(5), dp(3), dp(5));
+    
 
-        ImageView icon = new ImageView(this);
-        icon.setImageDrawable(info.loadIcon(getPackageManager()));
-        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-icon.setPadding(dp(2), dp(2), dp(2), dp(2));
-        icon.setOnLongClickListener(v -> {
-    if (currentPage != 1) return false;
+private View appTile(ResolveInfo info) {
+    LinearLayout item = new LinearLayout(this);
+    item.setOrientation(LinearLayout.VERTICAL);
+    item.setGravity(Gravity.CENTER);
+    item.setPadding(dp(3), dp(5), dp(3), dp(5));
 
-    movingPackage = info.activityInfo.packageName;
-
-    android.content.ClipData dragData =
-        android.content.ClipData.newPlainText(
-            "package", movingPackage
-        );
-
-    View.DragShadowBuilder shadow =
-        new View.DragShadowBuilder(icon);
-
-    v.startDragAndDrop(dragData, shadow, null, 0);
-
-    return true;
-});
-
-        item.addView(icon, new LinearLayout.LayoutParams(
-            dp(iconSizeDp), dp(iconSizeDp)
-        ));
-
-        TextView label = text(
-            info.loadLabel(getPackageManager()).toString(),
-            11, Color.WHITE
-        );
-        label.setMaxLines(1);
-        item.addView(label, new LinearLayout.LayoutParams(
-            -1, dp(27)
-        ));
-        
-item.setOnLongClickListener(v -> {
     String packageName = info.activityInfo.packageName;
 
-    String[] options = {"App Info", "Uninstall"};
+    View.OnClickListener launchListener = v -> {
+        try {
+            Intent launch = getPackageManager()
+                .getLaunchIntentForPackage(packageName);
+            if (launch != null) startActivity(launch);
+        } catch (Exception ignored) {}
+    };
 
-    new AlertDialog.Builder(MainActivity.this)
-        .setTitle(info.loadLabel(getPackageManager()))
-        .setItems(options, (dialog, which) -> {
-            try {
-                if (which == 0) {
-                    Intent appInfo = new Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:" + packageName)
-                    );
-                    startActivity(appInfo);
-                } else if (which == 1) {
-                    Intent uninstall = new Intent(
-                        Intent.ACTION_DELETE,
-                        Uri.parse("package:" + packageName)
-                    );
-                    startActivity(uninstall);
+    View.OnLongClickListener optionsListener = v -> {
+        String[] options = {"App Info", "Uninstall"};
+
+        new AlertDialog.Builder(MainActivity.this)
+            .setTitle(info.loadLabel(getPackageManager()))
+            .setItems(options, (dialog, which) -> {
+                try {
+                    if (which == 0) {
+                        Intent appInfo = new Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + packageName)
+                        );
+                        startActivity(appInfo);
+                    } else if (which == 1) {
+                        Intent uninstall = new Intent(
+                            Intent.ACTION_DELETE,
+                            Uri.parse("package:" + packageName)
+                        );
+                        startActivity(uninstall);
+                    }
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                        "Action failed", Toast.LENGTH_SHORT).show();
                 }
-            } catch (Exception e) {
-                Toast.makeText(MainActivity.this,
-                    "Action failed", Toast.LENGTH_SHORT).show();
-            }
-        })
-        .show();
+            }).show();
+
+        return true;
+    };
+
+    ImageView icon = new ImageView(this);
+    icon.setImageDrawable(info.loadIcon(getPackageManager()));
+    icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    icon.setPadding(dp(2), dp(2), dp(2), dp(2));
+    icon.setOnClickListener(launchListener);
+    item.setOnDragListener((target, event) -> {
+    if (event.getAction() == android.view.DragEvent.ACTION_DRAG_STARTED) {
+        return true;
+    }
+
+    if (event.getAction() == android.view.DragEvent.ACTION_DROP) {
+        String targetPackage = packageName;
+
+        int from = appOrder.indexOf(movingPackage);
+        int to = appOrder.indexOf(targetPackage);
+
+        if (from >= 0 && to >= 0) {
+            Collections.swap(appOrder, from, to);
+            saveAppOrder();
+            loadApps();
+            showPage(1);
+        }
+        return true;
+    }
 
     return true;
-});
-
-
-        item.setOnClickListener(v -> {
-            try {
-                Intent launch = getPackageManager()
-                    .getLaunchIntentForPackage(
-                        info.activityInfo.packageName
-                    );
-                if (launch != null) startActivity(launch);
-            } catch (Exception ignored) {}
         });
+    item.setOnLongClickListener(optionsListener);
 
-        return item;
-    }
+    return item;
+}
+
 
     private void buildApps() {
     LinearLayout main = vertical();
