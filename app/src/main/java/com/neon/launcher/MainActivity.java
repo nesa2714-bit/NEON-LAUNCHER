@@ -153,52 +153,55 @@ private FrameLayout createPage(int index) {
 }
 
 private void changePage(int next) {
-    if (next < 0 || next > 2 || next == currentPage) {
-        return;
-    }
+    if (next < 0 || next > 2 || next == currentPage) return;
 
     final boolean forward = next > currentPage;
     final int target = next;
-
     final FrameLayout outgoing = page;
     final FrameLayout incoming = createPage(target);
 
     float density = getResources().getDisplayMetrics().density;
     float width = Math.max(1, root.getWidth());
-    float camera = 12000 * density;
+    float height = Math.max(1, root.getHeight());
+    float camera = 9000 * density;
 
     incoming.setBackgroundColor(backgrounds[themeIndex]);
     incoming.setCameraDistance(camera);
-    incoming.setPivotY(root.getHeight() / 2f);
     incoming.setPivotX(forward ? 0f : width);
+    incoming.setPivotY(height / 2f);
     incoming.setRotationY(forward ? 90f : -90f);
+    incoming.setTranslationZ(dp(2));
+    incoming.setAlpha(0.88f);
 
     outgoing.setCameraDistance(camera);
-    outgoing.setPivotY(root.getHeight() / 2f);
     outgoing.setPivotX(forward ? width : 0f);
+    outgoing.setPivotY(height / 2f);
+    outgoing.setTranslationZ(dp(1));
 
-    root.addView(incoming,
-        new FrameLayout.LayoutParams(-1, -1));
+    root.addView(incoming, new FrameLayout.LayoutParams(-1, -1));
+
+    android.view.animation.Interpolator curve =
+        new android.view.animation.AccelerateDecelerateInterpolator();
 
     outgoing.animate()
         .rotationY(forward ? -90f : 90f)
-        .setDuration(420)
-        .setInterpolator(
-            new android.view.animation.AccelerateDecelerateInterpolator()
-        )
+        .alpha(0.72f)
+        .setDuration(520)
+        .setInterpolator(curve)
         .start();
 
     incoming.animate()
         .rotationY(0f)
-        .setDuration(420)
-        .setInterpolator(
-            new android.view.animation.AccelerateDecelerateInterpolator()
-        )
+        .alpha(1f)
+        .setDuration(520)
+        .setInterpolator(curve)
         .withEndAction(() -> {
             root.removeView(outgoing);
             page = incoming;
             currentPage = target;
             page.setRotationY(0f);
+            page.setAlpha(1f);
+            page.setTranslationZ(0f);
             root.setBackgroundColor(backgrounds[themeIndex]);
         })
         .start();
