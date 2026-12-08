@@ -529,7 +529,24 @@ icon.setPadding(dp(2), dp(2), dp(2), dp(2));
                 ).show();
             });
         }
+        
+        TextView wallpaperButton = text("🖼  CHOOSE WALLPAPER", 16, Color.WHITE);
+        wallpaperButton.setTypeface(null, Typeface.BOLD);
+        wallpaperButton.setBackground(shape(0xFF26365E, 22));
+        LinearLayout.LayoutParams wallpaperParams =
+            new LinearLayout.LayoutParams(-1, dp(54));
+        wallpaperParams.setMargins(0, dp(8), 0, dp(6));
+        main.addView(wallpaperButton, wallpaperParams);
+        wallpaperButton.setOnClickListener(v -> openWallpaperPicker());
 
+        TextView settingsButton = text("⚙  SETTINGS", 16, Color.WHITE);
+        settingsButton.setTypeface(null, Typeface.BOLD);
+        settingsButton.setBackground(shape(0xFF302452, 22));
+        LinearLayout.LayoutParams settingsParams =
+            new LinearLayout.LayoutParams(-1, dp(54));
+        settingsParams.setMargins(0, dp(4), 0, dp(8));
+        main.addView(settingsButton, settingsParams);
+        settingsButton.setOnClickListener(v -> showSettingsMenu());
         TextView note = text(
             "Select a theme to preview its colors",
             13, 0xFFB7C6E8
@@ -541,6 +558,23 @@ icon.setPadding(dp(2), dp(2), dp(2), dp(2));
 
         addBottomBar(main);
         page.addView(main, new FrameLayout.LayoutParams(-1, -1));
+    }
+        private void showSettingsMenu() {
+        String[] options = {
+            "Icon size",
+            "App grid columns",
+            "3D animation speed",
+            "Background theme"
+        };
+
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("NEON SETTINGS")
+            .setItems(options, (dialog, which) -> {
+                Toast.makeText(this, options[which],
+                    Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton("CLOSE", null)
+            .show();
     }
 private class WallpaperView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
