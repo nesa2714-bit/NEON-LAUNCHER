@@ -537,7 +537,8 @@ item.setOnLongClickListener(v -> {
     int screenWidth = getResources().getDisplayMetrics().widthPixels;
     int availableWidth = screenWidth - dp(30);
 
-    Runnable fill = () -> {
+    final Runnable[] fill = new Runnable[1];
+fill[0] = () -> {
         grid.removeAllViews();
 
         String query = search.getText().toString().toLowerCase(Locale.ROOT);
@@ -582,7 +583,7 @@ tile.setOnDragListener((target, event) -> {
 
             grid.post(() -> {
                 loadApps();
-                fill.run();
+                fill[0].run();
             });
         }
         return true;
@@ -595,7 +596,7 @@ grid.addView(tile, cell);
         }
     };
 
-    fill.run();
+    fill[0].run();
 
     scroll.addView(grid, new ScrollView.LayoutParams(-1, -2));
 
