@@ -641,6 +641,9 @@ void setImageUri(Uri uri) {
     android.graphics.Rect dst = new android.graphics.Rect(
         0, 0, getWidth(), getHeight()
     );
+            paint.setAlpha(255);
+paint.setColor(Color.WHITE);
+paint.setShader(null);
     canvas.drawBitmap(customBitmap, null, dst, paint);
     return;
 }
