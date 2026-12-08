@@ -67,7 +67,7 @@ private long animationDuration = 360L;
     };
 
     private final ArrayList<ResolveInfo> apps = new ArrayList<>();
-private final ArrayList<String> appOrder = new ArrayList<>();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
