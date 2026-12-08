@@ -17,6 +17,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.content.Intent;
+import android.content.ClipData;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.view.Gravity;
@@ -44,7 +45,10 @@ public class MainActivity extends Activity {
     private static final int PICK_WALLPAPER = 401;
     private int iconSizeDp = 43;
 private int appColumns = 4;
+    private String movingPackage = null;
 private long animationDuration = 360L;
+    private java.util.ArrayList<String> appOrder =
+    new java.util.ArrayList<>();
 
     private final int[] backgrounds = {
         Color.rgb(7, 13, 35),
@@ -63,7 +67,7 @@ private long animationDuration = 360L;
     };
 
     private final ArrayList<ResolveInfo> apps = new ArrayList<>();
-
+private final ArrayList<String> appOrder = new ArrayList<>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
