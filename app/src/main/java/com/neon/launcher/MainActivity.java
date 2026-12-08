@@ -613,7 +613,7 @@ grid.addView(tile, cell);
         public void onTextChanged(
             CharSequence s, int start, int before, int count
         ) {
-            fill.run();
+            fill[0].run();
         }
 
         public void afterTextChanged(android.text.Editable e) {}
