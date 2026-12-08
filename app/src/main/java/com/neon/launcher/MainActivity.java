@@ -544,6 +544,21 @@ icon.setPadding(dp(2), dp(2), dp(2), dp(2));
     }
 private class WallpaperView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Bitmap customBitmap = null;
+
+void setImageUri(Uri uri) {
+    try {
+        java.io.InputStream input =
+            MainActivity.this.getContentResolver().openInputStream(uri);
+        customBitmap = BitmapFactory.decodeStream(input);
+        if (input != null) input.close();
+        invalidate();
+    } catch (Exception e) {
+        Toast.makeText(MainActivity.this,
+            "Wallpaper load failed",
+            Toast.LENGTH_SHORT).show();
+    }
+}
     private int selectedTheme = 0;
 
     WallpaperView() {
@@ -574,6 +589,13 @@ private class WallpaperView extends View {
         };
 
         canvas.drawColor(base[selectedTheme]);
+        if (customBitmap != null) {
+    android.graphics.Rect dst = new android.graphics.Rect(
+        0, 0, getWidth(), getHeight()
+    );
+    canvas.drawBitmap(customBitmap, null, dst, paint);
+    return;
+}
 
         paint.setShader(new RadialGradient(
             w * 0.5f, h * 0.34f, Math.max(w, h) * 0.72f,
