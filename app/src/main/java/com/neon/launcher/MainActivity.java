@@ -139,8 +139,9 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         return t;
     }
 
-    private void loadApps() {
+   private void loadApps() {
     apps.clear();
+    appOrder.clear();
 
     Intent intent = new Intent(Intent.ACTION_MAIN);
     intent.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -148,20 +149,47 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
     PackageManager pm = getPackageManager();
 
     List<ResolveInfo> list =
-            pm.queryIntentActivities(intent, 0);
+        pm.queryIntentActivities(intent, 0);
 
     for (ResolveInfo info : list) {
-        if (!info.activityInfo.packageName.equals(getPackageName())) {
+        String pkg = info.activityInfo.packageName;
+
+        if (!pkg.equals(getPackageName())) {
             apps.add(info);
         }
     }
 
-    Collections.sort(apps, (a, b) ->
-            a.loadLabel(pm).toString().compareToIgnoreCase(
-                    b.loadLabel(pm).toString()
-            )
-    );
-}
+    String saved = getSharedPreferences(
+        "neon_app_order", MODE_PRIVATE
+    ).getString("order", "");
+
+    if (!saved.isEmpty()) {
+        for (String pkg : saved.split("\\|")) {
+            if (!pkg.isEmpty()) appOrder.add(pkg);
+        }
+    }
+
+    Collections.sort(apps, (a, b) -> {
+        String pa = a.activityInfo.packageName;
+        String pb = b.activityInfo.packageName;
+
+        int ia = appOrder.indexOf(pa);
+        int ib = appOrder.indexOf(pb);
+
+        if (ia == -1 && ib == -1) {
+            return a.loadLabel(pm).toString()
+                .compareToIgnoreCase(b.loadLabel(pm).toString());
+        }
+        if (ia == -1) return 1;
+        if (ib == -1) return -1;
+        return Integer.compare(ia, ib);
+    });
+
+    for (ResolveInfo info : apps) {
+        String pkg = info.activityInfo.packageName;
+        if (!appOrder.contains(pkg)) appOrder.add(pkg);
+    }
+} 
 
     private void showPage(int index) {
         currentPage = Math.max(0, Math.min(2, index));
@@ -404,6 +432,23 @@ private void buildHome() {
         icon.setImageDrawable(info.loadIcon(getPackageManager()));
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
 icon.setPadding(dp(2), dp(2), dp(2), dp(2));
+        icon.setOnLongClickListener(v -> {
+    if (currentPage != 1) return false;
+
+    movingPackage = info.activityInfo.packageName;
+
+    android.content.ClipData dragData =
+        android.content.ClipData.newPlainText(
+            "package", movingPackage
+        );
+
+    View.DragShadowBuilder shadow =
+        new View.DragShadowBuilder(icon);
+
+    v.startDragAndDrop(dragData, shadow, null, 0);
+
+    return true;
+});
 
         item.addView(icon, new LinearLayout.LayoutParams(
             dp(iconSizeDp), dp(iconSizeDp)
@@ -510,7 +555,43 @@ item.setOnLongClickListener(v -> {
             cell.height = dp(94);
             cell.setMargins(dp(2), dp(3), dp(2), dp(3));
 
-            grid.addView(appTile(info), cell);
+            View tile = appTile(info);
+
+tile.setOnDragListener((target, event) -> {
+    if (event.getAction() == android.view.DragEvent.ACTION_DRAG_STARTED) {
+        return true;
+    }
+
+    if (event.getAction() == android.view.DragEvent.ACTION_DROP) {
+        String targetPackage = info.activityInfo.packageName;
+
+        int from = appOrder.indexOf(movingPackage);
+        int to = appOrder.indexOf(targetPackage);
+
+        if (from >= 0 && to >= 0 && from != to) {
+            Collections.swap(appOrder, from, to);
+
+            StringBuilder order = new StringBuilder();
+            for (String pkg : appOrder) {
+                if (order.length() > 0) order.append("|");
+                order.append(pkg);
+            }
+
+            getSharedPreferences("neon_app_order", MODE_PRIVATE)
+                .edit().putString("order", order.toString()).apply();
+
+            grid.post(() -> {
+                loadApps();
+                fill.run();
+            });
+        }
+        return true;
+    }
+
+    return true;
+});
+
+grid.addView(tile, cell);
         }
     };
 
