@@ -207,7 +207,6 @@ private void changePage(int next) {
     float camera = 7000 * density;
     final long duration = 360L;
 
-    incoming.setBackgroundColor(backgrounds[themeIndex]);
     incoming.setCameraDistance(camera);
     incoming.setPivotX(forward ? 0f : width);
     incoming.setPivotY(height / 2f);
