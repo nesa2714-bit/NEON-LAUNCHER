@@ -3,6 +3,7 @@ package com.neon.launcher;
 import java.util.Collections;
 import android.app.Activity;
 import android.provider.Settings;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Bitmap;
@@ -409,6 +410,39 @@ icon.setPadding(dp(2), dp(2), dp(2), dp(2));
         item.addView(label, new LinearLayout.LayoutParams(
             -1, dp(27)
         ));
+        
+item.setOnLongClickListener(v -> {
+    String packageName = info.activityInfo.packageName;
+
+    String[] options = {"App Info", "Uninstall"};
+
+    new AlertDialog.Builder(MainActivity.this)
+        .setTitle(info.loadLabel(getPackageManager()))
+        .setItems(options, (dialog, which) -> {
+            try {
+                if (which == 0) {
+                    Intent appInfo = new Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + packageName)
+                    );
+                    startActivity(appInfo);
+                } else if (which == 1) {
+                    Intent uninstall = new Intent(
+                        Intent.ACTION_DELETE,
+                        Uri.parse("package:" + packageName)
+                    );
+                    startActivity(uninstall);
+                }
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this,
+                    "Action failed", Toast.LENGTH_SHORT).show();
+            }
+        })
+        .show();
+
+    return true;
+});
+
 
         item.setOnClickListener(v -> {
             try {
