@@ -163,7 +163,8 @@ private void changePage(int next) {
     float density = getResources().getDisplayMetrics().density;
     float width = Math.max(1, root.getWidth());
     float height = Math.max(1, root.getHeight());
-    float camera = 9000 * density;
+    float camera = 7000 * density;
+    final long duration = 360L;
 
     incoming.setBackgroundColor(backgrounds[themeIndex]);
     incoming.setCameraDistance(camera);
@@ -171,37 +172,41 @@ private void changePage(int next) {
     incoming.setPivotY(height / 2f);
     incoming.setRotationY(forward ? 90f : -90f);
     incoming.setTranslationZ(dp(2));
-    incoming.setAlpha(0.88f);
+    incoming.setAlpha(1f);
+    incoming.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
     outgoing.setCameraDistance(camera);
     outgoing.setPivotX(forward ? width : 0f);
     outgoing.setPivotY(height / 2f);
     outgoing.setTranslationZ(dp(1));
+    outgoing.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
     root.addView(incoming, new FrameLayout.LayoutParams(-1, -1));
 
     android.view.animation.Interpolator curve =
-        new android.view.animation.AccelerateDecelerateInterpolator();
+        new android.view.animation.DecelerateInterpolator(1.5f);
 
     outgoing.animate()
         .rotationY(forward ? -90f : 90f)
-        .alpha(0.72f)
-        .setDuration(520)
+        .alpha(0.96f)
+        .setDuration(duration)
         .setInterpolator(curve)
         .start();
 
     incoming.animate()
         .rotationY(0f)
         .alpha(1f)
-        .setDuration(520)
+        .setDuration(duration)
         .setInterpolator(curve)
         .withEndAction(() -> {
             root.removeView(outgoing);
+            outgoing.setLayerType(View.LAYER_TYPE_NONE, null);
             page = incoming;
             currentPage = target;
             page.setRotationY(0f);
             page.setAlpha(1f);
             page.setTranslationZ(0f);
+            page.setLayerType(View.LAYER_TYPE_NONE, null);
             root.setBackgroundColor(backgrounds[themeIndex]);
         })
         .start();
