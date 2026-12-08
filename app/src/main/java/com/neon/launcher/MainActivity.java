@@ -4,6 +4,11 @@ import java.util.Collections;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.graphics.LinearGradient;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.content.Intent;
@@ -26,6 +31,7 @@ public class MainActivity extends Activity {
 
     private FrameLayout root;
     private FrameLayout page;
+    private WallpaperView wallpaper;
     private int currentPage = 0;
     private int themeIndex = 0;
     private float downX;
@@ -57,13 +63,18 @@ public class MainActivity extends Activity {
 
         root = new FrameLayout(this);
         root.setBackgroundColor(backgrounds[themeIndex]);
+        wallpaper = new WallpaperView();
+root.addView(wallpaper, new FrameLayout.LayoutParams(-1, -1));
+        wallpaper.setTheme(themeIndex);
+        
 
         page = new FrameLayout(this);
         root.addView(page, new FrameLayout.LayoutParams(
             -1, -1
         ));
 
-        loadApps();
+        
+       loadApps();
         showPage(0);
 
         setContentView(root);
@@ -127,6 +138,7 @@ public class MainActivity extends Activity {
 
         page.setRotationY(0);
         root.setBackgroundColor(backgrounds[themeIndex]);
+        if (wallpaper != null) wallpaper.setTheme(themeIndex);
     }
 
 
@@ -480,6 +492,7 @@ icon.setPadding(dp(2), dp(2), dp(2), dp(2));
             tile.setOnClickListener(v -> {
                 themeIndex = selected;
                 root.setBackgroundColor(backgrounds[themeIndex]);
+                wallpaper.setTheme(themeIndex);
                 Toast.makeText(
                     this,
                     themes[themeIndex] + " selected",
@@ -500,7 +513,82 @@ icon.setPadding(dp(2), dp(2), dp(2), dp(2));
         addBottomBar(main);
         page.addView(main, new FrameLayout.LayoutParams(-1, -1));
     }
+private class WallpaperView extends View {
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int selectedTheme = 0;
 
+    WallpaperView() {
+        super(MainActivity.this);
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+    }
+
+    void setTheme(int theme) {
+        selectedTheme = theme;
+        invalidate();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+
+        float w = getWidth();
+        float h = getHeight();
+
+        int[] base = {
+            0xFF050B24, 0xFF10051F, 0xFF240805,
+            0xFF06251D, 0xFF08172F
+        };
+
+        int[] glow = {
+            0xFF243F86, 0xFF7626A8, 0xFFFF4B12,
+            0xFF167B58, 0xFFB18B42
+        };
+
+        canvas.drawColor(base[selectedTheme]);
+
+        paint.setShader(new RadialGradient(
+            w * 0.5f, h * 0.34f, Math.max(w, h) * 0.72f,
+            glow[selectedTheme], base[selectedTheme],
+            Shader.TileMode.CLAMP
+        ));
+        canvas.drawRect(0, 0, w, h, paint);
+        paint.setShader(null);
+
+        if (selectedTheme == 0 || selectedTheme == 3 || selectedTheme == 4) {
+            for (int i = 0; i < 75; i++) {
+                float x = (i * 97L + 31) % Math.max(1, (int) w);
+                float y = (i * 173L + 53) % Math.max(1, (int) h);
+                paint.setColor(i % 5 == 0 ? 0xFFFFE6A6 : 0x99FFFFFF);
+                paint.setAlpha(i % 4 == 0 ? 220 : 115);
+                canvas.drawCircle(x, y, i % 9 == 0 ? 2.2f : 1.1f, paint);
+            }
+        } else if (selectedTheme == 1) {
+            paint.setColor(0x557A35FF);
+            paint.setStrokeWidth(2f);
+            for (int i = 1; i < 9; i++) {
+                float y = h * (0.45f + i * 0.055f);
+                canvas.drawLine(0, y, w, y, paint);
+            }
+            paint.setColor(0x8871EFFF);
+            canvas.drawRect(w * 0.12f, h * 0.23f, w * 0.16f, h * 0.43f, paint);
+            canvas.drawRect(w * 0.72f, h * 0.18f, w * 0.78f, h * 0.42f, paint);
+        } else if (selectedTheme == 2) {
+            paint.setShader(new LinearGradient(
+                0, h * 0.55f, 0, h,
+                new int[]{0x00FFB000, 0x99FF4A00, 0xCC8D1200},
+                null, Shader.TileMode.CLAMP
+            ));
+            canvas.drawRect(0, h * 0.5f, w, h, paint);
+            paint.setShader(null);
+        }
+
+        paint.setColor(0x22FFFFFF);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(1f);
+        canvas.drawCircle(w * 0.5f, h * 0.34f, w * 0.34f, paint);
+        paint.setStyle(Paint.Style.FILL);
+    }
+}
     private void addBottomBar(LinearLayout main) {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER);
