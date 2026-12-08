@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private FrameLayout page;
     private WallpaperView wallpaper;
     private int currentPage = 0;
+    private boolean isTransitioning = false;
     private int themeIndex = 0;
     private float downX;
     private static final int PICK_WALLPAPER = 401;
@@ -193,8 +194,12 @@ private FrameLayout createPage(int index) {
     return nextPage;
 }
 
+
 private void changePage(int next) {
+    if (isTransitioning) return;
     if (next < 0 || next > 2 || next == currentPage) return;
+
+    isTransitioning = true;
 
     final boolean forward = next > currentPage;
     final int target = next;
@@ -228,7 +233,7 @@ private void changePage(int next) {
 
     outgoing.animate()
         .rotationY(forward ? -90f : 90f)
-        .alpha(0.96f)
+        .alpha(0f)
         .setDuration(duration)
         .setInterpolator(curve)
         .start();
@@ -239,18 +244,28 @@ private void changePage(int next) {
         .setDuration(duration)
         .setInterpolator(curve)
         .withEndAction(() -> {
+            outgoing.animate().cancel();
+            incoming.animate().cancel();
+
             root.removeView(outgoing);
+
+            outgoing.clearAnimation();
             outgoing.setLayerType(View.LAYER_TYPE_NONE, null);
+
             page = incoming;
             currentPage = target;
+
             page.setRotationY(0f);
             page.setAlpha(1f);
             page.setTranslationZ(0f);
             page.setLayerType(View.LAYER_TYPE_NONE, null);
-            root.setBackgroundColor(backgrounds[themeIndex]);
+
+            isTransitioning = false;
+            root.invalidate();
         })
         .start();
 }
+
 
 
     private LinearLayout vertical() {
