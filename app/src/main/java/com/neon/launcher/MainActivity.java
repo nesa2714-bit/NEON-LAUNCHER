@@ -402,7 +402,7 @@ private void buildHome() {
 icon.setPadding(dp(2), dp(2), dp(2), dp(2));
 
         item.addView(icon, new LinearLayout.LayoutParams(
-            dp(43), dp(43)
+            dp(iconSizeDp), dp(iconSizeDp)
         ));
 
         TextView label = text(
@@ -478,7 +478,7 @@ item.setOnLongClickListener(v -> {
     main.addView(search, new LinearLayout.LayoutParams(-1, dp(48)));
 
     GridLayout grid = new GridLayout(this);
-    grid.setColumnCount(4);
+    grid.setColumnCount(appColumns);
 
     ScrollView scroll = new ScrollView(this);
     scroll.setFillViewport(true);
@@ -633,6 +633,7 @@ private void showSettingsMenu() {
                                      choice == 1 ? 43 : 52;
                         getSharedPreferences("neon_settings", MODE_PRIVATE)
                             .edit().putInt("icon_size", iconSizeDp).apply();
+                        showPage(currentPage);
                         Toast.makeText(this, "Icon size saved", Toast.LENGTH_SHORT).show();
                     }).show();
 
@@ -642,6 +643,9 @@ private void showSettingsMenu() {
                     .setTitle("Choose App Grid")
                     .setItems(columns, (d, choice) -> {
                         appColumns = choice + 3;
+                        if (currentPage == 1) {
+    showPage(1);
+}
                         getSharedPreferences("neon_settings", MODE_PRIVATE)
                             .edit().putInt("app_columns", appColumns).apply();
                         Toast.makeText(this, "Grid setting saved", Toast.LENGTH_SHORT).show();
