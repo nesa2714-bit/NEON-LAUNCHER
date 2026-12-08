@@ -42,6 +42,9 @@ public class MainActivity extends Activity {
     private int themeIndex = 0;
     private float downX;
     private static final int PICK_WALLPAPER = 401;
+    private int iconSizeDp = 43;
+private int appColumns = 4;
+private long animationDuration = 360L;
 
     private final int[] backgrounds = {
         Color.rgb(7, 13, 35),
@@ -608,23 +611,71 @@ item.setOnLongClickListener(v -> {
         addBottomBar(main);
         page.addView(main, new FrameLayout.LayoutParams(-1, -1));
     }
-        private void showSettingsMenu() {
-        String[] options = {
-            "Icon size",
-            "App grid columns",
-            "3D animation speed",
-            "Background theme"
-        };
+        
+private void showSettingsMenu() {
+    String[] options = {
+        "Icon size",
+        "App grid columns",
+        "3D animation speed",
+        "Background theme"
+    };
 
-        new android.app.AlertDialog.Builder(this)
-            .setTitle("NEON SETTINGS")
-            .setItems(options, (dialog, which) -> {
-                Toast.makeText(this, options[which],
-                    Toast.LENGTH_SHORT).show();
-            })
-            .setNegativeButton("CLOSE", null)
-            .show();
-    }
+    new android.app.AlertDialog.Builder(this)
+        .setTitle("NEON SETTINGS")
+        .setItems(options, (dialog, which) -> {
+
+            if (which == 0) {
+                String[] sizes = {"Small", "Medium", "Large"};
+                new android.app.AlertDialog.Builder(this)
+                    .setTitle("Choose Icon Size")
+                    .setItems(sizes, (d, choice) -> {
+                        iconSizeDp = choice == 0 ? 35 :
+                                     choice == 1 ? 43 : 52;
+                        getSharedPreferences("neon_settings", MODE_PRIVATE)
+                            .edit().putInt("icon_size", iconSizeDp).apply();
+                        Toast.makeText(this, "Icon size saved", Toast.LENGTH_SHORT).show();
+                    }).show();
+
+            } else if (which == 1) {
+                String[] columns = {"3 Columns", "4 Columns", "5 Columns"};
+                new android.app.AlertDialog.Builder(this)
+                    .setTitle("Choose App Grid")
+                    .setItems(columns, (d, choice) -> {
+                        appColumns = choice + 3;
+                        getSharedPreferences("neon_settings", MODE_PRIVATE)
+                            .edit().putInt("app_columns", appColumns).apply();
+                        Toast.makeText(this, "Grid setting saved", Toast.LENGTH_SHORT).show();
+                    }).show();
+
+            } else if (which == 2) {
+                String[] speeds = {"Slow", "Normal", "Fast"};
+                new android.app.AlertDialog.Builder(this)
+                    .setTitle("3D Animation Speed")
+                    .setItems(speeds, (d, choice) -> {
+                        animationDuration = choice == 0 ? 600L :
+                                            choice == 1 ? 360L : 200L;
+                        getSharedPreferences("neon_settings", MODE_PRIVATE)
+                            .edit().putLong("animation_speed", animationDuration).apply();
+                        Toast.makeText(this, "Animation speed saved", Toast.LENGTH_SHORT).show();
+                    }).show();
+
+            } else if (which == 3) {
+                new android.app.AlertDialog.Builder(this)
+                    .setTitle("Background Theme")
+                    .setItems(themes, (d, choice) -> {
+                        themeIndex = choice;
+                        root.setBackgroundColor(backgrounds[choice]);
+                        wallpaper.setTheme(choice);
+                        getSharedPreferences("neon_settings", MODE_PRIVATE)
+                            .edit().putInt("theme_index", choice).apply();
+                        Toast.makeText(this, "Theme changed", Toast.LENGTH_SHORT).show();
+                    }).show();
+            }
+        })
+        .setNegativeButton("CLOSE", null)
+        .show();
+}
+
 private class WallpaperView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Bitmap customBitmap = null;
