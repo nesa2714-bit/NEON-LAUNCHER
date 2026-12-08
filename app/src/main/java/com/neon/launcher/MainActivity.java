@@ -338,6 +338,8 @@ private void buildHome() {
 
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(info.loadIcon(getPackageManager()));
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+icon.setPadding(dp(2), dp(2), dp(2), dp(2));
 
         item.addView(icon, new LinearLayout.LayoutParams(
             dp(43), dp(43)
