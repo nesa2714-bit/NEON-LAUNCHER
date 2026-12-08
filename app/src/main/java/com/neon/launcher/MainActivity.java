@@ -1,6 +1,6 @@
 
 package com.neon.launcher;
-
+import java.util.Collections;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -90,20 +90,28 @@ public class MainActivity extends Activity {
     }
 
     private void loadApps() {
-        apps.clear();
+    apps.clear();
 
-        Intent intent = new Intent(Intent.ACTION_MAIN);
-        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+    Intent intent = new Intent(Intent.ACTION_MAIN);
+    intent.addCategory(Intent.CATEGORY_LAUNCHER);
 
-        PackageManager pm = getPackageManager();
-        List<ResolveInfo> list = pm.queryIntentActivities(intent, 0);
+    PackageManager pm = getPackageManager();
 
-        for (ResolveInfo info : list) {
-            if (!info.activityInfo.packageName.equals(getPackageName())) {
-                apps.add(info);
-            }
+    List<ResolveInfo> list =
+            pm.queryIntentActivities(intent, 0);
+
+    for (ResolveInfo info : list) {
+        if (!info.activityInfo.packageName.equals(getPackageName())) {
+            apps.add(info);
         }
     }
+
+    Collections.sort(apps, (a, b) ->
+            a.loadLabel(pm).toString().compareToIgnoreCase(
+                    b.loadLabel(pm).toString()
+            )
+    );
+}
 
     private void showPage(int index) {
         currentPage = Math.max(0, Math.min(2, index));
