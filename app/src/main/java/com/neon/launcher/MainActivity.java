@@ -500,7 +500,19 @@ private View appTile(ResolveInfo info) {
 
     return item;
 }
+private void saveAppOrder() {
+    StringBuilder sb = new StringBuilder();
 
+    for (String pkg : appOrder) {
+        if (sb.length() > 0) sb.append("|");
+        sb.append(pkg);
+    }
+
+    getSharedPreferences("neon_app_order", MODE_PRIVATE)
+        .edit()
+        .putString("order", sb.toString())
+        .apply();
+}
 
     private void buildApps() {
     LinearLayout main = vertical();
