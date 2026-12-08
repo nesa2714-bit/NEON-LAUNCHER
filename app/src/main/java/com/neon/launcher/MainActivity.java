@@ -2,6 +2,7 @@
 package com.neon.launcher;
 import java.util.Collections;
 import android.app.Activity;
+import android.provider.Settings;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Bitmap;
