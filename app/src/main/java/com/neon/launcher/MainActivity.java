@@ -4,6 +4,9 @@ import java.util.Collections;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
@@ -35,6 +38,7 @@ public class MainActivity extends Activity {
     private int currentPage = 0;
     private int themeIndex = 0;
     private float downX;
+    private static final int PICK_WALLPAPER = 401;
 
     private final int[] backgrounds = {
         Color.rgb(7, 13, 35),
@@ -79,7 +83,32 @@ root.addView(wallpaper, new FrameLayout.LayoutParams(-1, -1));
 
         setContentView(root);
     }
+private void openWallpaperPicker() {
+    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+    pick.addCategory(Intent.CATEGORY_OPENABLE);
+    pick.setType("image/*");
+    pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                  Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+    startActivityForResult(pick, PICK_WALLPAPER);
+}
 
+@Override
+protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (requestCode == PICK_WALLPAPER && resultCode == RESULT_OK &&
+            data != null && data.getData() != null) {
+        Uri uri = data.getData();
+        try {
+            getContentResolver().takePersistableUriPermission(
+                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+            );
+        } catch (Exception ignored) {}
+        getSharedPreferences("neon_wallpapers", MODE_PRIVATE)
+            .edit().putString("theme_" + themeIndex, uri.toString()).apply();
+        if (wallpaper != null) wallpaper.setImageUri(uri);
+        Toast.makeText(this, "Wallpaper applied", Toast.LENGTH_SHORT).show();
+    }
+}
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density);
     }
