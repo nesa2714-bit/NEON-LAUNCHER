@@ -502,7 +502,7 @@ item.setOnLongClickListener(v -> {
             }
 
             GridLayout.LayoutParams cell = new GridLayout.LayoutParams();
-            cell.width = Math.max(1, availableWidth /appColumns);  - dp(6));
+            cell.width = Math.max(1, (availableWidth / appColumns) - dp(6));
             cell.height = dp(94);
             cell.setMargins(dp(2), dp(3), dp(2), dp(3));
 
