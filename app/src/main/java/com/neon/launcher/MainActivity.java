@@ -432,15 +432,49 @@ private View appTile(ResolveInfo info) {
 
     String packageName = info.activityInfo.packageName;
 
-    View.OnClickListener launchListener = v -> {
-        try {
-            Intent launch = getPackageManager()
-                .getLaunchIntentForPackage(packageName);
-            if (launch != null) startActivity(launch);
-        } catch (Exception ignored) {}
-    };
+    ImageView icon = new ImageView(this);
+    icon.setImageDrawable(info.loadIcon(getPackageManager()));
+    icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    icon.setPadding(dp(2), dp(2), dp(2), dp(2));
 
-    View.OnLongClickListener optionsListener = v -> {
+    item.addView(icon, new LinearLayout.LayoutParams(
+        dp(iconSizeDp), dp(iconSizeDp)
+    ));
+
+    TextView label = text(
+        info.loadLabel(getPackageManager()).toString(),
+        11, Color.WHITE
+    );
+    label.setMaxLines(1);
+
+    item.addView(label, new LinearLayout.LayoutParams(
+        -1, dp(27)
+    ));
+
+    icon.setOnClickListener(v -> {
+        Intent launch = getPackageManager()
+            .getLaunchIntentForPackage(packageName);
+        if (launch != null) startActivity(launch);
+    });
+
+    icon.setOnLongClickListener(v -> {
+        if (currentPage != 1) return false;
+
+        movingPackage = packageName;
+
+        android.content.ClipData dragData =
+            android.content.ClipData.newPlainText(
+                "package", movingPackage
+            );
+
+        View.DragShadowBuilder shadow =
+            new View.DragShadowBuilder(icon);
+
+        v.startDrag(dragData, shadow, null, 0);
+        return true;
+    });
+
+    item.setOnLongClickListener(v -> {
         String[] options = {"App Info", "Uninstall"};
 
         new AlertDialog.Builder(MainActivity.this)
@@ -453,7 +487,7 @@ private View appTile(ResolveInfo info) {
                             Uri.parse("package:" + packageName)
                         );
                         startActivity(appInfo);
-                    } else if (which == 1) {
+                    } else {
                         Intent uninstall = new Intent(
                             Intent.ACTION_DELETE,
                             Uri.parse("package:" + packageName)
@@ -467,36 +501,7 @@ private View appTile(ResolveInfo info) {
             }).show();
 
         return true;
-    };
-
-    ImageView icon = new ImageView(this);
-    icon.setImageDrawable(info.loadIcon(getPackageManager()));
-    icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-    icon.setPadding(dp(2), dp(2), dp(2), dp(2));
-    icon.setOnClickListener(launchListener);
-    item.setOnDragListener((target, event) -> {
-    if (event.getAction() == android.view.DragEvent.ACTION_DRAG_STARTED) {
-        return true;
-    }
-
-    if (event.getAction() == android.view.DragEvent.ACTION_DROP) {
-        String targetPackage = packageName;
-
-        int from = appOrder.indexOf(movingPackage);
-        int to = appOrder.indexOf(targetPackage);
-
-        if (from >= 0 && to >= 0) {
-            Collections.swap(appOrder, from, to);
-            saveAppOrder();
-            loadApps();
-            showPage(1);
-        }
-        return true;
-    }
-
-    return true;
-        });
-    item.setOnLongClickListener(optionsListener);
+    });
 
     return item;
 }
