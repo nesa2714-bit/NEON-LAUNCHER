@@ -712,21 +712,14 @@ videoWallpaperButton.setOnClickListener(v -> {
     );
 
     try {
-        startActivity(intent);
-    } catch (Exception firstError) {
-        try {
-            android.content.Intent chooser = new android.content.Intent(
-                android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER
-            );
-            startActivity(chooser);
-        } catch (Exception secondError) {
-            Toast.makeText(
-                MainActivity.this,
-                "Wallpaper error: " + secondError.getMessage(),
-                Toast.LENGTH_LONG
-            ).show();
-        }
-    }
+    startActivity(intent);
+} catch (Exception firstError) {
+    Toast.makeText(
+        MainActivity.this,
+        "First error: " + firstError.getMessage(),
+        Toast.LENGTH_LONG
+    ).show();
+}
 });
 
 
