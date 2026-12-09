@@ -699,27 +699,19 @@ main.addView(videoWallpaperButton, videoParams);
 
 
 videoWallpaperButton.setOnClickListener(v -> {
-    android.content.Intent intent = new android.content.Intent(
-        android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER
-    );
-
-    intent.putExtra(
-        android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-        new android.content.ComponentName(
-            MainActivity.this,
-            NeonLiveWallpaperService.class
-        )
-    );
-
     try {
-    startActivity(intent);
-} catch (Exception firstError) {
-    Toast.makeText(
-        MainActivity.this,
-        "First error: " + firstError.getMessage(),
-        Toast.LENGTH_LONG
-    ).show();
-}
+        android.content.Intent intent =
+            new android.content.Intent(
+                android.content.Intent.ACTION_SET_WALLPAPER
+            );
+        startActivity(intent);
+    } catch (Exception e) {
+        Toast.makeText(
+            MainActivity.this,
+            "Wallpaper error: " + e.getMessage(),
+            Toast.LENGTH_LONG
+        ).show();
+    }
 });
 
 
