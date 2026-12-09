@@ -687,6 +687,40 @@ grid.addView(tile, cell);
         main.addView(wallpaperButton, wallpaperParams);
         wallpaperButton.setOnClickListener(v -> openWallpaperPicker());
 
+TextView videoWallpaperButton = text("▶ VIDEO LIVE WALLPAPER", 16, Color.WHITE);
+videoWallpaperButton.setTypeface(null, Typeface.BOLD);
+videoWallpaperButton.setBackground(shape(0xFF173F62, 22));
+
+LinearLayout.LayoutParams videoParams =
+        new LinearLayout.LayoutParams(-1, dp(54));
+videoParams.setMargins(0, dp(4), 0, dp(6));
+
+main.addView(videoWallpaperButton, videoParams);
+
+videoWallpaperButton.setOnClickListener(v -> {
+    android.content.Intent intent = new android.content.Intent(
+        android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER
+    );
+
+    intent.putExtra(
+        android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+        new android.content.ComponentName(
+            MainActivity.this,
+            NeonLiveWallpaperService.class
+        )
+    );
+
+    try {
+        startActivity(intent);
+    } catch (Exception e) {
+        Toast.makeText(
+            MainActivity.this,
+            "Live Wallpaper unavailable",
+            Toast.LENGTH_LONG
+        ).show();
+    }
+});
+
         TextView settingsButton = text("⚙  SETTINGS", 16, Color.WHITE);
         settingsButton.setTypeface(null, Typeface.BOLD);
         settingsButton.setBackground(shape(0xFF302452, 22));
