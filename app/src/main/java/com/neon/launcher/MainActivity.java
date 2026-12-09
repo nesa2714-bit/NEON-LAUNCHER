@@ -697,6 +697,7 @@ videoParams.setMargins(0, dp(4), 0, dp(6));
 
 main.addView(videoWallpaperButton, videoParams);
 
+
 videoWallpaperButton.setOnClickListener(v -> {
     android.content.Intent intent = new android.content.Intent(
         android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER
@@ -712,14 +713,22 @@ videoWallpaperButton.setOnClickListener(v -> {
 
     try {
         startActivity(intent);
-    } catch (Exception e) {
-        Toast.makeText(
-            MainActivity.this,
-            "Live Wallpaper unavailable",
-            Toast.LENGTH_LONG
-        ).show();
+    } catch (Exception firstError) {
+        try {
+            android.content.Intent chooser = new android.content.Intent(
+                android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER
+            );
+            startActivity(chooser);
+        } catch (Exception secondError) {
+            Toast.makeText(
+                MainActivity.this,
+                "Wallpaper error: " + secondError.getMessage(),
+                Toast.LENGTH_LONG
+            ).show();
+        }
     }
 });
+
 
         TextView settingsButton = text("⚙  SETTINGS", 16, Color.WHITE);
         settingsButton.setTypeface(null, Typeface.BOLD);
